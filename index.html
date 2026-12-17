@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaos Lab: The Double Pendulum</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- CDNs for p5.js and Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>An Interactive Exploration of the Butterfly Effect Via The Double Pendulum</h1>
+        <div class="subtitle">By Chloe Wu</div>
+    </header>
+
+    <!-- SECTION 1: MEET THE PENDULUM -->
+    <section class="section" id="section-1">
+        <h2>About The Double Pendulum</h2>
+        <p>A double pendulum consists of two pendulums connected end-to-end. The first arm hangs from a fixed pivot, while the second arm hangs from the end of the first.</p>
+        <p>Unlike a regular pendulum (which swings in a simple, predictable pattern), the two arms of a double pendulum constantly influence each other's motion. This interaction creates a <strong>nonlinear system</strong> that can exhibit incredibly complex, chaotic behavior.</p>
+        
+        <div class="grid-2" style="margin-top: 2rem;">
+            <!-- Canvas -->
+            <div>
+                <div class="canvas-container" id="s1-canvas" style="height: 600px;"></div>
+                <div class="btn-row" style="justify-content: center; margin-top: 1rem;">
+                    <button id="s1-btn-play" class="active">Pause</button>
+                    <button id="s1-btn-reset">Reset Angles</button>
+                </div>
+            </div>
+            
+            <!-- Controls -->
+            <div class="panel">
+                <h3>Physical Properties of Pendulum</h3>
+                <p style="font-size: 0.9rem;">Angles update initial state, while masses, lengths, and gravity update live.</p>
+                
+                <!-- Initial Angles -->
+                <div class="control-group">
+                    <div class="control-header"><span>Angle 1 (θ₁)</span> <span class="control-val" id="s1-val-t1">90°</span></div>
+                    <input type="range" id="s1-t1" min="-180" max="180" value="90" step="1">
+                </div>
+                <div class="control-group">
+                    <div class="control-header"><span>Angle 2 (θ₂)</span> <span class="control-val" id="s1-val-t2">90°</span></div>
+                    <input type="range" id="s1-t2" min="-180" max="180" value="90" step="1">
+                </div>
+                
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: -0.25rem; margin-bottom: 0.75rem; line-height: 1.3;">
+                    <strong>Note:</strong> Click "Reset Angles" to apply starting position changes to a moving simulation, or click "Pause" first to preview angle changes.
+                </p>
+                
+                <hr style="border: 0; border-top: 1px solid var(--panel-border); margin: 1.25rem 0;">
+                
+                <!-- Masses -->
+                <div class="control-group">
+                    <div class="control-header"><span>Mass 1 (m₁)</span> <span class="control-val" id="s1-val-m1">1.0 kg</span></div>
+                    <input type="range" id="s1-m1" min="0.1" max="5.0" value="1.0" step="0.1">
+                </div>
+                <div class="control-group">
+                    <div class="control-header"><span>Mass 2 (m₂)</span> <span class="control-val" id="s1-val-m2">1.0 kg</span></div>
+                    <input type="range" id="s1-m2" min="0.1" max="5.0" value="1.0" step="0.1">
+                </div>
+                
+                <!-- Lengths -->
+                <div class="control-group">
+                    <div class="control-header"><span>Length 1 (L₁)</span> <span class="control-val" id="s1-val-l1">1.0 m</span></div>
+                    <input type="range" id="s1-l1" min="0.5" max="2.0" value="1.0" step="0.1">
+                </div>
+                <div class="control-group">
+                    <div class="control-header"><span>Length 2 (L₂)</span> <span class="control-val" id="s1-val-l2">1.0 m</span></div>
+                    <input type="range" id="s1-l2" min="0.5" max="2.0" value="1.0" step="0.1">
+                </div>
+                
+                <!-- Gravity -->
+                <div class="control-group" style="margin-bottom: 0;">
+                    <div class="control-header"><span>Gravity (g)</span> <span class="control-val" id="s1-val-g">9.8 m/s²</span></div>
+                    <input type="range" id="s1-g" min="1.0" max="20.0" value="9.8" step="0.1">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: ENTER THE CHAOS LAB -->
+    <section class="section" id="section-2">
+        <h2>The Butterfly Effect</h2>
+        <p>The "Butterfly Effect" (Sensitive Dependence on Initial Conditions) dictates that in a chaotic system, two practically identical starting states will eventually diverge to yield completely different outcomes.</p>
+        <p>Below are <strong>two independent double pendulums</strong> overlapping each other. They have the exact same masses, lengths, and gravity. You can set them to start with a microscopic difference in their initial angles. Watch what happens over time.</p>
+        
+        <div class="grid-2" style="margin-top: 2rem;">
+            <!-- Simulation Display -->
+            <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 1rem;">
+                <div class="panel" style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-end;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3>Change the initial state</h3>
+                        <!-- System A Base Angles -->
+                        <div class="control-group">
+                            <div class="control-header">
+                                <span><span class="sys-label sys-a">SYS A</span> Base Angle 1</span> 
+                                <span class="control-val" id="s2-val-t1a">120°</span>
+                            </div>
+                            <input type="range" id="s2-t1a" min="-180" max="180" value="120" step="1">
+                        </div>
+                        <div class="control-group">
+                            <div class="control-header">
+                                <span><span class="sys-label sys-a">SYS A</span> Base Angle 2</span> 
+                                <span class="control-val" id="s2-val-t2a">120°</span>
+                            </div>
+                            <input type="range" id="s2-t2a" min="-180" max="180" value="120" step="1">
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1; min-width: 250px;">
+                        <!-- Differences for System B -->
+                        <div class="control-group">
+                            <div class="control-header">
+                                <span><span class="sys-label sys-b">SYS B</span> Angle 1 Difference</span> 
+                                <span class="control-val" id="s2-val-diff1">0.01°</span>
+                            </div>
+                            <input type="range" id="s2-diff1" min="0" max="10" value="0.01" step="0.01">
+                        </div>
+                        <div class="control-group" style="margin-bottom: 0;">
+                            <div class="control-header">
+                                <span><span class="sys-label sys-b">SYS B</span> Angle 2 Difference</span> 
+                                <span class="control-val" id="s2-val-diff2">0.00°</span>
+                            </div>
+                            <input type="range" id="s2-diff2" min="0" max="10" value="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <div>
+                        <button id="s2-btn-apply" class="primary" style="padding: 1rem 2rem; font-size: 1.1rem; height: 100%;">Apply & Restart</button>
+                    </div>
+                </div>
+
+                <!-- Canvas -->
+                <div class="canvas-container" id="s2-canvas" style="height: 600px;"></div>
+                
+                <!-- Playback Controls -->
+                <div class="panel" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                    <div class="btn-row" style="margin: 0;">
+                        <button id="s2-btn-play" class="active">Pause</button>
+                        <button id="s2-btn-step">Step Frame</button>
+                        <button id="s2-btn-reset">Reset</button>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <span style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 500;">Speed:</span>
+                        <div class="btn-row" id="speed-controls" style="margin: 0;">
+                            <button data-speed="0.25">0.25x</button>
+                            <button data-speed="0.5">0.5x</button>
+                            <button data-speed="1" class="active">1x</button>
+                            <button data-speed="2">2x</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <label class="checkbox-label" style="margin: 0; font-weight: 500;">
+                            <input type="checkbox" id="s2-check-trails" checked> Show motion trails
+                        </label>
+                        <button id="s2-btn-cleartrails">Clear Trails</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <h3>The Divergence</h3>
+            <p>At first, the two systems behave almost identically. As time passes, even a tiny difference in their starting conditions can grow into a completely different trajectory. Depending on the initial angles, they may stay grouped for a long time before chaos takes over, or exhibit periodic behavior.</p>
+            <div class="chart-container">
+                <canvas id="divergenceChart"></canvas>
+            </div>
+            <p style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem;">
+                Current Angular Divergence: <span id="val-divergence" class="accent-text" style="font-variant-numeric: tabular-nums;">0.00°</span>
+            </p>
+        </div>
+    </section>
+
+</div>
+
+<!-- Project Scripts -->
+<script src="js/physics.js"></script>
+<script src="js/sketch-intro.js"></script>
+<script src="js/sketch-chaos.js"></script>
+
+</body>
+</html>
